@@ -1,1 +1,940 @@
-index.html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPTV & Online Radio Player</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #1a1a2e;
+            --secondary-color: #16213e;
+            --accent-color: #0f4c75;
+            --highlight-color: #00b7c2;
+            --text-color: #e6e6e6;
+            --card-bg: #222831;
+            --radio-card-bg: #2d4059;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--primary-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding-bottom: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--secondary-color) 0%, var(--primary-color) 100%);
+            padding: 20px 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .logo i {
+            font-size: 2.2rem;
+            color: var(--highlight-color);
+        }
+        
+        .logo h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(to right, var(--highlight-color), #4cc9f0);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+            width: 100%;
+        }
+        
+        .controls button {
+            padding: 10px 15px;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            flex: 1;
+            justify-content: center;
+        }
+        
+        .controls button:hover {
+            background-color: var(--highlight-color);
+            transform: translateY(-2px);
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            margin: 25px 0 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--accent-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title i {
+            color: var(--highlight-color);
+        }
+        
+        /* Радио блоки */
+        .radio-section {
+            margin-bottom: 30px;
+        }
+        
+        .radio-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+        }
+        
+        .radio-item {
+            background-color: var(--radio-card-bg);
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            height: 150px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .radio-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .radio-icon {
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--accent-color), var(--highlight-color));
+        }
+        
+        .radio-icon i {
+            font-size: 2.5rem;
+        }
+        
+        .radio-name {
+            padding: 12px;
+            text-align: center;
+            font-weight: 600;
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* IPTV блоки */
+        .iptv-section {
+            margin-bottom: 30px;
+        }
+        
+        .iptv-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .channel-item {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            height: 200px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .channel-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .channel-header {
+            padding: 12px 15px;
+            background-color: rgba(0, 0, 0, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .channel-name {
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .channel-controls {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .channel-controls button {
+            background: none;
+            border: none;
+            color: var(--text-color);
+            cursor: pointer;
+            font-size: 1rem;
+            transition: color 0.3s;
+        }
+        
+        .channel-controls button:hover {
+            color: var(--highlight-color);
+        }
+        
+        .video-container {
+            flex-grow: 1;
+            position: relative;
+            background-color: #000;
+        }
+        
+        .channel-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .video-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: rgba(0, 0, 0, 0.7);
+            color: white;
+            font-size: 0.9rem;
+            text-align: center;
+            padding: 15px;
+        }
+        
+        /* Полноэкранный плеер */
+        .fullscreen-player {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.95);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+        
+        .fullscreen-player.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .player-header {
+            width: 100%;
+            padding: 15px 20px;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+        
+        .player-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        
+        .player-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.8rem;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        
+        .player-close:hover {
+            color: var(--highlight-color);
+        }
+        
+        .player-video-container {
+            width: 90%;
+            max-width: 1200px;
+            height: 70vh;
+            background-color: #000;
+        }
+        
+        #fullscreenVideo {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        
+        .player-controls {
+            width: 90%;
+            max-width: 1200px;
+            padding: 15px 0;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+        
+        .player-controls button {
+            padding: 10px 20px;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .player-controls button:hover {
+            background-color: var(--highlight-color);
+        }
+        
+        /* Пустые блоки */
+        .empty-channel {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: #888;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .empty-channel i {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 1200px) {
+            .iptv-container {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            .radio-container {
+                grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            }
+            
+            .iptv-container {
+                grid-template-columns: repeat(auto-fill, minmax(100%, 1fr));
+            }
+            
+            .player-video-container {
+                height: 50vh;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .radio-container {
+                grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+            }
+            
+            .radio-item {
+                height: 130px;
+            }
+            
+            .radio-icon {
+                height: 80px;
+            }
+            
+            .channel-item {
+                height: 180px;
+            }
+            
+            .player-video-container {
+                height: 40vh;
+            }
+        }
+        
+        /* Индикатор загрузки */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: var(--highlight-color);
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        
+        .volume-slider {
+            width: 100px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-satellite-dish"></i>
+                    <h1>IPTV & Online Radio</h1>
+                </div>
+                <div class="controls">
+                    <button id="playAllBtn">
+                        <i class="fas fa-play"></i> Запустить все каналы
+                    </button>
+                    <button id="stopAllBtn">
+                        <i class="fas fa-stop"></i> Остановить все
+                    </button>
+                    <button id="muteAllBtn">
+                        <i class="fas fa-volume-mute"></i> Отключить звук
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <main class="container">
+        <!-- Секция онлайн радио -->
+        <section class="radio-section">
+            <h2 class="section-title">
+                <i class="fas fa-broadcast-tower"></i> Онлайн радио
+            </h2>
+            <div class="radio-container" id="radioContainer">
+                <!-- Радиостанции будут добавлены через JavaScript -->
+            </div>
+        </section>
+        
+        <!-- Секция IPTV каналов -->
+        <section class="iptv-section">
+            <h2 class="section-title">
+                <i class="fas fa-tv"></i> IPTV каналы
+            </h2>
+            <div class="iptv-container" id="iptvContainer">
+                <!-- Каналы будут добавлены через JavaScript -->
+            </div>
+        </section>
+    </main>
+    
+    <!-- Полноэкранный видеоплеер -->
+    <div class="fullscreen-player" id="fullscreenPlayer">
+        <div class="player-header">
+            <div class="player-title" id="playerTitle">Название канала</div>
+            <button class="player-close" id="closePlayer">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="player-video-container">
+            <video id="fullscreenVideo" controls></video>
+        </div>
+        
+        <div class="player-controls">
+            <button id="playerPlayBtn">
+                <i class="fas fa-play"></i> Воспроизвести
+            </button>
+            <button id="playerPauseBtn">
+                <i class="fas fa-pause"></i> Пауза
+            </button>
+            <button id="playerMuteBtn">
+                <i class="fas fa-volume-up"></i> Звук вкл/выкл
+            </button>
+            <button id="playerFullscreenBtn">
+                <i class="fas fa-expand"></i> На весь экран
+            </button>
+        </div>
+        
+        <div class="volume-control">
+            <i class="fas fa-volume-down"></i>
+            <input type="range" min="0" max="1" step="0.1" value="1" class="volume-slider" id="playerVolume">
+            <i class="fas fa-volume-up"></i>
+        </div>
+    </div>
+    
+    <script>
+        // Список радиостанций
+        const radioStations = [
+            { name: "Радио ENERGY", url: "https://pub0301.101.ru:8443/stream/air/aac/64/99", icon: "fas fa-bolt" },
+            { name: "Европа Плюс", url: "https://ep128.hostingradio.ru:8052/europaplus128.mp3", icon: "fas fa-globe-europe" },
+            { name: "Авторадио", url: "https://pub0301.101.ru:8443/stream/air/aac/64/200", icon: "fas fa-car" },
+            { name: "Русское Радио", url: "https://rusradio.hostingradio.ru/rusradio96.aacp", icon: "fas fa-flag" },
+            { name: "DFM", url: "https://dfm.hostingradio.ru/dfm96.aacp", icon: "fas fa-music" },
+            { name: "Наше Радио", url: "https://nashe1.hostingradio.ru/nashe-256", icon: "fas fa-guitar" },
+            { name: "Коммерсант FM", url: "https://kommersant77.hostingradio.ru:8014/kommersant128.mp3", icon: "fas fa-newspaper" },
+            { name: "Радио Вера", url: "https://radiovera.hostingradio.ru:8000/radiovera-256.mp3", icon: "fas fa-church" },
+            { name: "Rock Radio", url: "https://rockradio.hostingradio.ru:8052/rock128.mp3", icon: "fas fa-guitar" },
+            { name: "Дорожное Радио", url: "https://dorognoe.hostingradio.ru/radio", icon: "fas fa-road" }
+        ];
+        
+        // Список IPTV каналов из предоставленного файла
+        const iptvChannels = [
+            { name: "Че", url: "https://cdn4.skygo.mn/live/disk1/Che/HLSv3-FTA/Che.m3u8" },
+            { name: "Пятница интер", url: "https://cdn4.skygo.mn/live/disk1/Friday/HLSv3-FTA/Friday.m3u8" },
+            { name: "Пятница", url: "https://zabava-htlive.cdn.ngenix.net/hls/CH_PYATNIZZA/variant.m3u8" },
+            { name: "Матч ТВ", url: "https://zabava-htlive.cdn.ngenix.net/hls/CH_MATCHTV/variant.m3u8" },
+            { name: "РЕН ТВ", url: "http://zabava-htlive.cdn.ngenix.net/hls/CH_RENTV/variant.m3u8" },
+            { name: "СТС", url: "https://zabava-htlive.cdn.ngenix.net/hls/CH_STS/variant.m3u8" },
+            { name: "ТНТ", url: "http://zabava-htlive.cdn.ngenix.net/hls/CH_TNT/variant.m3u8" },
+            { name: "ТНТ4", url: "https://cdn4.skygo.mn/live/disk1/TNT4/HLSv3-FTA/TNT4.m3u8" },
+            { name: "kino-1", url: "https://kino-1.catcast.tv/content/38617/index.m3u8" },
+            { name: "Mir", url: "http://zabava-htlive.cdn.ngenix.net/hls/CH_MIR/variant.m3u8" },
+            { name: "НТВ", url: "https://zabava-htlive.cdn.ngenix.net/hls/CH_NTV/variant.m3u8" },
+            { name: "Россия-1", url: "https://zabava-htlive.cdn.ngenix.net/hls/CH_RUSSIA1/variant.m3u8" },
+            { name: "ОНТ", url: "https://zabava-htlive.cdn.ngenix.net/hls/CH_1TVSD/variant.m3u8" },
+            { name: "Камин", url: "https://rt-vlg-nn-htlive.cdn.ngenix.net/hls/CH_R05_KAMINTV/variant.m3u8" },
+            { name: "ТВЦ", url: "https://zabava-htlive.cdn.ngenix.net/hls/CH_TVC/variant.m3u8" },
+            { name: "5tv", url: "https://zabava-htlive.cdn.ngenix.net/hls/CH_5TV/variant.m3u8" },
+            { name: "Домашний", url: "https://zabava-htlive.cdn.ngenix.net/hls/CH_DOMASHNIY/variant.m3u8" },
+            { name: "культура", url: "https://zabava-htlive.cdn.ngenix.net/hls/CH_RUSSIAK/variant.m3u8" },
+            { name: "звезда", url: "https://zabava-htlive.cdn.ngenix.net/hls/CH_ZVEZDA/variant.m3u8" },
+            { name: "отр", url: "https://zabava-htlive.cdn.ngenix.net/hls/CH_OTR/variant.m3u8" },
+            { name: "звезда+", url: "https://tvzvezda.bonus-tv.ru/cdn/zvezdaplus/mono.ts.m3u8" },
+            { name: "1tvcrimes", url: "https://live1.1tvcrimea.ru/1tvcrimea.m3u8" },
+            { name: "kino-1 (2)", url: "https://kino-1.catcast.tv/content/38617/index.m3u8" },
+            { name: "eurosport 4k", url: "http://6f1f83d9.akadatel.com/iptv/ET85VGCD8YTWLC/31475/index.m3u8" },
+            { name: "Eurosport 1 HD", url: "http://6f1f83d9.akadatel.com/iptv/ET85VGCD8YTWLC/228/index.m3u8" },
+            { name: "Eurosport 2 HD", url: "http://6f1f83d9.akadatel.com/iptv/ET85VGCD8YTWLC/234/index.m3u8" },
+            { name: "Моя Планета", url: "http://6f1f83d9.akadatel.com/iptv/ET85VGCD8YTWLC/9300/index.m3u8" }
+        ];
+        
+        // Создаем пустые блоки для общего количества 40
+        const totalChannels = 40;
+        for (let i = iptvChannels.length; i < totalChannels; i++) {
+            iptvChannels.push({ name: `Канал ${i+1}`, url: "", empty: true });
+        }
+        
+        // Глобальные переменные
+        let currentAudio = null;
+        let currentVideo = null;
+        let isMutedAll = false;
+        
+        // Инициализация страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            initRadioStations();
+            initIPTVChannels();
+            setupEventListeners();
+        });
+        
+        // Инициализация радиостанций
+        function initRadioStations() {
+            const radioContainer = document.getElementById('radioContainer');
+            
+            radioStations.forEach((station, index) => {
+                const radioItem = document.createElement('div');
+                radioItem.className = 'radio-item';
+                radioItem.dataset.index = index;
+                
+                radioItem.innerHTML = `
+                    <div class="radio-icon">
+                        <i class="${station.icon}"></i>
+                    </div>
+                    <div class="radio-name">${station.name}</div>
+                `;
+                
+                radioItem.addEventListener('click', () => playRadio(station));
+                radioContainer.appendChild(radioItem);
+            });
+        }
+        
+        // Инициализация IPTV каналов
+        function initIPTVChannels() {
+            const iptvContainer = document.getElementById('iptvContainer');
+            
+            iptvChannels.forEach((channel, index) => {
+                const channelItem = document.createElement('div');
+                channelItem.className = 'channel-item';
+                channelItem.dataset.index = index;
+                
+                if (channel.empty) {
+                    // Пустой блок для добавления каналов в будущем
+                    channelItem.innerHTML = `
+                        <div class="channel-header">
+                            <div class="channel-name">${channel.name}</div>
+                            <div class="channel-controls">
+                                <button title="Редактировать"><i class="fas fa-edit"></i></button>
+                            </div>
+                        </div>
+                        <div class="video-container">
+                            <div class="video-overlay">
+                                <div class="empty-channel">
+                                    <i class="fas fa-plus-circle"></i>
+                                    <p>Добавить канал</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    // Добавляем возможность редактирования для пустых блоков
+                    const editBtn = channelItem.querySelector('.channel-controls button');
+                    editBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        editChannel(index);
+                    });
+                    
+                    channelItem.addEventListener('click', () => {
+                        editChannel(index);
+                    });
+                } else {
+                    // Блок с работающим каналом
+                    channelItem.innerHTML = `
+                        <div class="channel-header">
+                            <div class="channel-name">${channel.name}</div>
+                            <div class="channel-controls">
+                                <button class="play-btn" title="Воспроизвести"><i class="fas fa-play"></i></button>
+                                <button class="fullscreen-btn" title="На весь экран"><i class="fas fa-expand"></i></button>
+                            </div>
+                        </div>
+                        <div class="video-container">
+                            <video class="channel-video" muted playsinline preload="metadata" data-url="${channel.url}"></video>
+                            <div class="video-overlay">
+                                <div class="loading"></div>
+                                <p>Загрузка канала...</p>
+                            </div>
+                        </div>
+                    `;
+                    
+                    // Настройка обработчиков событий
+                    const videoElement = channelItem.querySelector('.channel-video');
+                    const overlay = channelItem.querySelector('.video-overlay');
+                    const playBtn = channelItem.querySelector('.play-btn');
+                    const fullscreenBtn = channelItem.querySelector('.fullscreen-btn');
+                    
+                    // Инициализация видео
+                    initVideoPlayer(videoElement, channel.url, overlay);
+                    
+                    // Кнопка воспроизведения/паузы
+                    playBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        toggleVideoPlayback(videoElement, playBtn);
+                    });
+                    
+                    // Кнопка полноэкранного режима
+                    fullscreenBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        openFullscreenPlayer(channel.name, channel.url);
+                    });
+                    
+                    // Клик по всему блоку для полноэкранного режима
+                    channelItem.addEventListener('click', () => {
+                        openFullscreenPlayer(channel.name, channel.url);
+                    });
+                }
+                
+                iptvContainer.appendChild(channelItem);
+            });
+        }
+        
+        // Инициализация видеоплеера для канала
+        function initVideoPlayer(videoElement, url, overlay) {
+            if (!url) return;
+            
+            // Настройка источника видео
+            videoElement.src = url;
+            
+            // Событие загрузки метаданных
+            videoElement.addEventListener('loadedmetadata', () => {
+                setTimeout(() => {
+                    overlay.style.display = 'none';
+                    videoElement.play().catch(e => {
+                        console.log("Автовоспроизведение заблокировано, требуется взаимодействие пользователя");
+                        overlay.innerHTML = '<p>Нажмите для воспроизведения</p>';
+                    });
+                }, 500);
+            });
+            
+            // Обработка ошибок
+            videoElement.addEventListener('error', (e) => {
+                console.error("Ошибка загрузки видео:", e);
+                overlay.innerHTML = '<p>Ошибка загрузки канала</p>';
+            });
+            
+            // Обновление состояния при воспроизведении
+            videoElement.addEventListener('play', () => {
+                overlay.style.display = 'none';
+            });
+            
+            // Обновление состояния при паузе
+            videoElement.addEventListener('pause', () => {
+                // Не показываем оверлей при паузе, только если не было ошибки
+                if (!videoElement.error) {
+                    overlay.style.display = 'none';
+                }
+            });
+        }
+        
+        // Переключение воспроизведения/паузы для видео
+        function toggleVideoPlayback(videoElement, playBtn) {
+            if (videoElement.paused) {
+                videoElement.play();
+                playBtn.innerHTML = '<i class="fas fa-pause"></i>';
+                playBtn.title = "Пауза";
+            } else {
+                videoElement.pause();
+                playBtn.innerHTML = '<i class="fas fa-play"></i>';
+                playBtn.title = "Воспроизвести";
+            }
+        }
+        
+        // Воспроизведение радио
+        function playRadio(station) {
+            // Останавливаем текущее радио, если играет
+            if (currentAudio) {
+                currentAudio.pause();
+                currentAudio = null;
+            }
+            
+            // Создаем новый аудио элемент
+            currentAudio = new Audio(station.url);
+            currentAudio.play().catch(e => {
+                console.error("Ошибка воспроизведения радио:", e);
+                alert("Не удалось воспроизвести радиостанцию. Попробуйте другую.");
+            });
+            
+            // Показываем уведомление
+            showNotification(`Сейчас играет: ${station.name}`);
+        }
+        
+        // Открытие полноэкранного видеоплеера
+        function openFullscreenPlayer(channelName, channelUrl) {
+            const player = document.getElementById('fullscreenPlayer');
+            const video = document.getElementById('fullscreenVideo');
+            const title = document.getElementById('playerTitle');
+            
+            // Устанавливаем название канала
+            title.textContent = channelName;
+            
+            // Устанавливаем источник видео
+            video.src = channelUrl;
+            
+            // Показываем плеер
+            player.classList.add('active');
+            
+            // Воспроизводим видео
+            setTimeout(() => {
+                video.play().catch(e => {
+                    console.log("Требуется взаимодействие пользователя для воспроизведения в полноэкранном режиме");
+                });
+            }, 300);
+            
+            // Сохраняем ссылку на текущее видео
+            currentVideo = video;
+        }
+        
+        // Редактирование канала
+        function editChannel(index) {
+            const channelName = prompt("Введите название канала:", iptvChannels[index].name);
+            if (channelName === null) return;
+            
+            const channelUrl = prompt("Введите URL потока M3U/M3U8:", iptvChannels[index].url);
+            if (channelUrl === null) return;
+            
+            // Обновляем данные канала
+            iptvChannels[index].name = channelName;
+            iptvChannels[index].url = channelUrl;
+            iptvChannels[index].empty = false;
+            
+            // Перезагружаем каналы
+            const iptvContainer = document.getElementById('iptvContainer');
+            iptvContainer.innerHTML = '';
+            initIPTVChannels();
+            
+            showNotification("Канал обновлен!");
+        }
+        
+        // Настройка обработчиков событий
+        function setupEventListeners() {
+            // Кнопка закрытия полноэкранного плеера
+            document.getElementById('closePlayer').addEventListener('click', () => {
+                const player = document.getElementById('fullscreenPlayer');
+                const video = document.getElementById('fullscreenVideo');
+                
+                video.pause();
+                player.classList.remove('active');
+            });
+            
+            // Управление полноэкранным плеером
+            document.getElementById('playerPlayBtn').addEventListener('click', () => {
+                if (currentVideo) currentVideo.play();
+            });
+            
+            document.getElementById('playerPauseBtn').addEventListener('click', () => {
+                if (currentVideo) currentVideo.pause();
+            });
+            
+            document.getElementById('playerMuteBtn').addEventListener('click', () => {
+                if (currentVideo) {
+                    currentVideo.muted = !currentVideo.muted;
+                    const icon = currentVideo.muted ? 'fa-volume-mute' : 'fa-volume-up';
+                    document.getElementById('playerMuteBtn').innerHTML = `<i class="fas ${icon}"></i> Звук вкл/выкл`;
+                }
+            });
+            
+            document.getElementById('playerFullscreenBtn').addEventListener('click', () => {
+                if (currentVideo) {
+                    if (currentVideo.requestFullscreen) {
+                        currentVideo.requestFullscreen();
+                    } else if (currentVideo.webkitRequestFullscreen) {
+                        currentVideo.webkitRequestFullscreen();
+                    } else if (currentVideo.msRequestFullscreen) {
+                        currentVideo.msRequestFullscreen();
+                    }
+                }
+            });
+            
+            // Регулятор громкости
+            document.getElementById('playerVolume').addEventListener('input', (e) => {
+                if (currentVideo) {
+                    currentVideo.volume = e.target.value;
+                }
+            });
+            
+            // Кнопка "Запустить все каналы"
+            document.getElementById('playAllBtn').addEventListener('click', () => {
+                const videos = document.querySelectorAll('.channel-video');
+                videos.forEach(video => {
+                    if (video.src) {
+                        video.play().catch(e => console.log("Не удалось воспроизвести автоматически"));
+                    }
+                });
+                showNotification("Все каналы запущены");
+            });
+            
+            // Кнопка "Остановить все"
+            document.getElementById('stopAllBtn').addEventListener('click', () => {
+                const videos = document.querySelectorAll('.channel-video');
+                videos.forEach(video => {
+                    video.pause();
+                });
+                
+                // Также останавливаем радио, если играет
+                if (currentAudio) {
+                    currentAudio.pause();
+                    currentAudio = null;
+                }
+                
+                showNotification("Все медиа остановлены");
+            });
+            
+            // Кнопка "Отключить звук"
+            document.getElementById('muteAllBtn').addEventListener('click', () => {
+                const videos = document.querySelectorAll('.channel-video');
+                isMutedAll = !isMutedAll;
+                
+                videos.forEach(video => {
+                    video.muted = isMutedAll;
+                });
+                
+                // Обновляем текст кнопки
+                const btn = document.getElementById('muteAllBtn');
+                const icon = isMutedAll ? 'fa-volume-up' : 'fa-volume-mute';
+                const text = isMutedAll ? 'Включить звук' : 'Отключить звук';
+                btn.innerHTML = `<i class="fas ${icon}"></i> ${text}`;
+                
+                showNotification(isMutedAll ? "Звук отключен на всех каналах" : "Звук включен на всех каналах");
+            });
+        }
+        
+        // Вспомогательная функция для показа уведомлений
+        function showNotification(message) {
+            // Создаем элемент уведомления
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background-color: var(--highlight-color);
+                color: white;
+                padding: 15px 20px;
+                border-radius: 5px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+                z-index: 2000;
+                font-weight: 600;
+                transform: translateX(150%);
+                transition: transform 0.3s ease;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            // Показываем уведомление
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+            }, 10);
+            
+            // Убираем уведомление через 3 секунды
+            setTimeout(() => {
+                notification.style.transform = 'translateX(150%)';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+    </script>
+</body>
+  </html>
